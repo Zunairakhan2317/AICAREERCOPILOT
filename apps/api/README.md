@@ -1,0 +1,167 @@
+# Backend (FastAPI)
+
+The AI Career Co-Pilot API is a FastAPI-based REST service that powers resume parsing, ATS tailoring, job matching, and interview preparation features.
+
+## Features
+
+- **Resume Ingestion Pipeline** — PDF → structured JSON using PyMuPDF/pdfplumber + Gemini
+- **ATS Tailoring** — Rewrite bullets for job alignment; generate .docx + cover letter
+- **Job Matching** — AI scoring with matching/missing skills, strengths, gaps, recommendations
+- **Authentication** — JWT-based auth with bcrypt password hashing
+- **Supabase Integration** — PostgreSQL storage with RLS-ready schema
+
+## Quick Start
+
+```bash
+cd apps/api
+python -m venv venv
+.\venv\Scripts\activate  # Windows
+# source venv/bin/activate  # Linux/macOS
+pip install -r requirements.txt
+
+cp .env.example .env
+# Edit .env with your credentials
+
+uvicorn main:app --reload
+```
+
+Server runs at `http://localhost:8000`
+
+## API Documentation
+
+- **Swagger UI**: `http://localhost:8000/docs`
+- **ReDoc**: `http://localhost:8000/redoc`
+
+## Environment Variables
+
+| Variable | Description | Required |
+|---|---|---|
+| `SUPABASE_URL` | Supabase project URL | Yes |
+| `SUPABASE_KEY` | Supabase anon/service key | Yes |
+| `JWT_SECRET_KEY` | Secret for JWT signing (256-bit recommended) | Yes |
+
+## Project Structure
+
+```
+apps/api/
+├── main.py                 # FastAPI app, CORS, router registration, health endpoints
+├── schemas.py              # All Pydantic models (auth, resume, ATS, interview, roadmap)
+├── database.py             # Supabase client initialization
+├── llm_client.py           # Unified LLM caller (Gemini + Groq)
+├── requirements.txt        # Python dependencies
+├── routers/
+│   ├── __init__.py
+│   ├── auth.py             # /auth/signup, /auth/login
+│   ├── resume.py           # /resume/upload, /resume/{user_id}, /resume/tailor
+│   ├── job_match.py        # /job-match/
+│   ├── roadmap.py          # /roadmap
+│   └── interview.py        # /interview/start, /interview/message, /interview/end
+└── services/
+    ├── __init__.py
+    ├── pipeline.py         # Resume upload pipeline (parse → validate → store)
+    ├── pdf_service.py      # PDF text extraction (PyMuPDF + pdfplumber fallback)
+    ├── ats_service.py      # ATS tailoring + .docx/cover letter generation
+    ├── job_service.py      # Job match scoring + tailored suggestions
+    └── interview_service.py # Mock interview logic
+```
+
+## API Endpoints
+
+### Health & Info
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/` | Root health check |
+| `GET` | `/health` | Backend status |
+| `GET` | `/v1/models` | List available LLM models (OpenAI-compatible) |
+
+### Authentication (`/auth`)
+| Method | Path | Description |
+|---|---|---|
+| `POST` | `/signup` | Register new user |
+| `POST` | `/login` | Authenticate user |
+
+### Resume (`/api` prefix)
+| Method | Path | Description |
+|---|---|---|
+| `POST` | `/resume/upload` | Upload PDF, parse, store, optional JD analysis |
+| `GET` | `/resume/{user_id}` | List all resumes for a user |
+| `POST` | `/resume/tailor` | Tailor stored resume to a job description |
+
+### Job Match (`/api/job-match`)
+| Method | Path | Description |
+|---|---|---|
+| `POST` | `/` | Calculate match score between resume and JD |
+
+### Roadmap (`/api`)
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/roadmap` | Get career roadmap for user |
+| `POST` | `/roadmap` | Create/update roadmap entry |
+
+### Interview (`/api`)
+| Method | Path | Description |
+|---|---|---|
+| `POST` | `/interview/start` | Start mock interview session |
+| `POST` | `/interview/message` | Send user message in interview |
+| `POST` | `/interview/end` | End session and get scorecard |
+
+## Data Models (Key Schemas)
+
+### Auth
+- `UserCreate` — email, password, full_name
+- `UserLogin` — email, password
+- `TokenResponse` — access_token, token_type, user_id, email, full_name
+
+### Resume
+- `ContactInfo` — full_name, email, phone, location, linkedin, github, portfolio
+- `ExperienceEntry` — title, company, dates, description, is_current
+- `EducationEntry` — institution, degree, field_of_study, dates, gpa
+- `SkillEntry` — name, category (technical/soft/tool/language/certification/other), proficiency
+- `ResumeData` — contact, summary, experience[], education[], skills[], certifications[]
+
+### ATS Tailoring
+- `TailorRequest` — resume_id, user_id, job_description
+- `TailoredResumeContent` — rewritten_summary, experience[], skills_to_emphasize, keywords_added, ats_match_estimate, cover_letter_outline
+
+### Job Match
+- `JobMatchRequest` — user_id, job_description
+- Response — match_score, matching_skills[], missing_skills[], strengths[], gaps[], recommendation, tailored_suggestions
+
+### Interview
+- `InterviewStartRequest` — user_id, resume_id?, job_description, target_role?, total_questions
+- `InterviewScorecard` — overall_score, technical_knowledge, communication, confidence, problem_solving, strengths[], improvements[], per_question_feedback[], recommendation
+
+## Running Tests
+
+```bash
+cd apps/api
+pytest -v
+```
+
+## Deployment Notes
+
+- Use `gunicorn main:app -w 4 -k uvicorn.workers.UvicornWorker` for production
+- Set `JWT_SECRET_KEY` to a strong random value
+- Enable Supabase RLS policies for multi-tenant security
+- Configure CORS origins in `main.py` for production domains
+- Use environment-specific Supabase keys (anon for client, service_role for server)
+
+## Dependencies
+
+Key packages (see `requirements.txt`):
+- `fastapi`, `uvicorn` — API framework
+- `supabase` — Database client
+- `google-genai`, `groq` — LLM providers
+- `pymupdf`, `pdfplumber` — PDF extraction
+- `langgraph` — Pipeline orchestration
+- `python-docx` — .docx generation
+- `passlib`, `bcrypt`, `PyJWT` — Auth
+- `pydantic` — Validation
+
+## Contributing
+
+1. Follow Pydantic v2 patterns in `schemas.py`
+2. Add new routes to `routers/` and register in `main.py`
+3. Keep service logic in `services/` — routers should be thin
+4. Use `_strip_json_fences()` for LLM JSON parsing
+5. Validate all LLM responses before returning
