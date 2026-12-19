@@ -9,6 +9,7 @@ The AI Career Co-Pilot provides an end-to-end workflow for:
 - **Resume Upload & Parsing** — Upload PDF resumes; automatically extract text using PyMuPDF (fallback pdfplumber)
 - **ATS Tailoring** — Rewrite experience bullets to align with target job descriptions; generate polished .docx files
 - **Job Matching** — Compare resumes against job descriptions and receive match scores, matching/missing skills, and tailored suggestions
+- **Job Tracking** — Discover public tech jobs and manage applications in a searchable board or list
 - **Interview Preparation** — Start mock interview sessions with structured questions and scorecards
 - **Roadmap Planning** — Plan your career progression with guided milestones
 
@@ -67,6 +68,11 @@ Web app will be available at `http://localhost:3000`
 | `GET /resume/{user_id}` | List user's resumes |
 | `POST /resume/tailor` | Tailor resume for a job description |
 | `POST /job-match/` | Calculate job-resume match score |
+| `GET /api/jobs/discover` | Search public jobs by keyword, location, and remote status |
+| `GET /api/jobs/{user_id}` | List a user's tracked applications |
+| `POST /api/jobs` | Add a manual application or track a discovered job |
+| `PATCH /api/jobs/{job_id}` | Update a tracked application |
+| `DELETE /api/jobs/{job_id}` | Remove a tracked application (`user_id` query parameter required) |
 | `GET /roadmap` | View career roadmap |
 | `POST /interview/start` | Start mock interview |
 
@@ -93,6 +99,14 @@ See `apps/api/schemas.py` and `apps/api/routers/` for full request/response mode
 - Strengths and gaps analysis
 - Tailored summary and suggestions
 - Persisted analysis history
+
+### Job Tracking
+- Discover public tech jobs from Arbeitnow; search by keyword or location and filter for remote roles
+- Save discovered jobs or add applications manually
+- Track applications across Saved, Applied, Interview, Offer, and Rejected statuses
+- View applications as a board or list, with search and status filtering
+- Store job links, location, salary range, applied and follow-up dates, notes, job descriptions, match scores, and linked resumes
+- Edit or delete tracked applications
 
 ### Authentication
 - Email/password signup/login
