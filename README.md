@@ -59,22 +59,22 @@ Web app will be available at `http://localhost:3000`
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET /` | Root health check |
-| `GET /health` | Backend health status |
-| `GET /v1/models` | List available LLM models |
-| `POST /auth/signup` | Register new user |
-| `POST /auth/login` | Authenticate user |
-| `POST /resume/upload` | Upload and parse resume PDF |
-| `GET /resume/{user_id}` | List user's resumes |
-| `POST /resume/tailor` | Tailor resume for a job description |
-| `POST /job-match/` | Calculate job-resume match score |
-| `GET /api/jobs/discover` | Search public jobs by keyword, location, and remote status |
-| `GET /api/jobs/{user_id}` | List a user's tracked applications |
-| `POST /api/jobs` | Add a manual application or track a discovered job |
-| `PATCH /api/jobs/{job_id}` | Update a tracked application |
-| `DELETE /api/jobs/{job_id}` | Remove a tracked application (`user_id` query parameter required) |
-| `GET /roadmap` | View career roadmap |
-| `POST /interview/start` | Start mock interview |
+| `GET` | `/` | Root health check |
+| `GET` | `/health` | Backend health status |
+| `GET` | `/v1/models` | List available LLM models |
+| `POST` | `/api/auth/signup` | Register new user |
+| `POST` | `/api/auth/login` | Authenticate user |
+| `POST` | `/api/resume/upload` | Upload and parse resume PDF |
+| `GET` | `/api/resume/{user_id}` | List user's resumes |
+| `POST` | `/api/resume/tailor` | Tailor resume for a job description |
+| `POST` | `/api/job-match/` | Calculate job-resume match score |
+| `GET` | `/api/jobs/discover` | Search public jobs by keyword, location, and remote status |
+| `GET` | `/api/jobs/{user_id}` | List a user's tracked applications |
+| `POST` | `/api/jobs` | Add a manual application or track a discovered job |
+| `PATCH` | `/api/jobs/{job_id}` | Update a tracked application |
+| `DELETE` | `/api/jobs/{job_id}` | Remove a tracked application (`user_id` query parameter required) |
+| `GET` | `/api/roadmap/{user_id}` | View career roadmap |
+| `POST` | `/api/interview/start` | Start mock interview |
 
 See `apps/api/schemas.py` and `apps/api/routers/` for full request/response models.
 
