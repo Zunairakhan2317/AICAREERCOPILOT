@@ -8,6 +8,7 @@ groq
 pdfplumber
 pymupdf
 pydantic
+email-validator
 langgraph
 python-multipart
 passlib
